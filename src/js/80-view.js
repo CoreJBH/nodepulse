@@ -175,6 +175,12 @@
   function setLayer(layer) {
     if (layer !== 'l1' && layer !== 'ln' && layer !== 'entities') return;
     S.layer = layer;
+    /* The panel belongs to L1 and Lightning: its rows are that chain's figures and it is
+       drawn over the same part of the page the ENTITIES dashboard occupies. Entering
+       ENTITIES therefore closes it instead of leaving it drawn across the dashboard.
+       L1 <-> Lightning keeps it open, because there the panel is the same read of the
+       same chain, and the user may well be comparing the two tabs with it up. */
+    if (layer === 'entities' && S.panelOpen) setPanel(false);
     layerClass(layer);
     mark($('layerL1'), 'on', layer === 'l1');
     mark($('layerLN'), 'on', layer === 'ln');

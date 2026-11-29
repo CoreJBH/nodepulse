@@ -513,8 +513,8 @@ check('inline script blocks', scripts.length === 7, scripts.length);
     /recoverFromRendererGone\(\)[\s\S]{0,600}?installWebView\(\)/.test(java));
   check('the release signature is v2 only',
     /enableV1Signing = false/.test(gradle) && !/enableV1Signing = true/.test(gradle));
-  check('the version bumped to 1.2.0 (versionCode 16)',
-    /versionCode = 16/.test(gradle) && /versionName = "1\.2\.0"/.test(gradle));
+  check('the version bumped to 1.2.1 (versionCode 17)',
+    /versionCode = 17/.test(gradle) && /versionName = "1\.2\.1"/.test(gradle));
   check('the unit test that walks the chunk boundaries is in the tree',
     fs.existsSync(path.join(ROOT, 'android', 'app', 'src', 'test', 'java', 'com', 'corejbh', 'nodepulse', 'HttpBridgeChunkTest.java')) &&
     /testImplementation\("junit:junit:4\.13\.2"\)/.test(gradle));
@@ -2766,6 +2766,52 @@ check('inline script blocks', scripts.length === 7, scripts.length);
       check('a 429 stops the background pass and says rate limited',
         lim.state === 'rate-limited' && lim.rate === true, lim.state);
       addrMode = 'ok';
+    }
+
+    /* ---- an open L1/Lightning panel does not follow the switch into ENTITIES ----
+       The panel is the topbar's own layer, drawn over the part of the page the ENTITIES
+       dashboard occupies, so a panel left open from L1 or Lightning covered the
+       dashboard instead of closing. Entering the tab closes it; L1 <-> Lightning keeps
+       it, because there the panel is the same read of the same chain. */
+    {
+      NP.layer('l1');
+      if (S.panelOpen) NP.panel(false);
+      NP.panel(true);
+      await sleep(40);
+      check('the L1 panel is open for the overlap check',
+        S.panelOpen === true && els.topbar.classList.contains('open') && els.toggle.textContent === '−',
+        'open=' + S.panelOpen + ' glyph=' + els.toggle.textContent);
+      NP.layer('entities');
+      await sleep(60);
+      check('the ENTITIES tab closes the L1 panel instead of drawing it over the dashboard',
+        S.panelOpen === false && !els.topbar.classList.contains('open') && els.toggle.textContent === '+',
+        'open=' + S.panelOpen + ' topbar=' + els.topbar.classList.contains('open') + ' glyph=' + els.toggle.textContent);
+      /* the same from Lightning */
+      NP.layer('ln');
+      await sleep(40);
+      NP.panel(true);
+      await sleep(40);
+      check('the Lightning panel is open for the overlap check', S.panelOpen === true, 'open=' + S.panelOpen);
+      NP.layer('entities');
+      await sleep(60);
+      check('the ENTITIES tab closes the Lightning panel too',
+        S.panelOpen === false && !els.topbar.classList.contains('open'),
+        'open=' + S.panelOpen + ' topbar=' + els.topbar.classList.contains('open'));
+      /* L1 <-> Lightning is not a reason to close it */
+      NP.layer('l1');
+      await sleep(40);
+      NP.panel(true);
+      await sleep(40);
+      NP.layer('ln');
+      await sleep(40);
+      check('switching L1 to Lightning keeps the open panel',
+        S.panelOpen === true && els.topbar.classList.contains('open'), 'open=' + S.panelOpen);
+      NP.layer('l1');
+      await sleep(40);
+      check('switching Lightning back to L1 keeps the open panel',
+        S.panelOpen === true && els.topbar.classList.contains('open'), 'open=' + S.panelOpen);
+      NP.panel(false);
+      await sleep(40);
     }
 
     /* ---- switching to the tab ---- */

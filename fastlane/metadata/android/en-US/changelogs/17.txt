@@ -1,0 +1,7 @@
+The L1 / Lightning panel now closes when you switch to ENTITIES.
+
+* Opening + on BITCOIN L1 or LIGHTNING and then tapping ENTITIES left that
+  panel drawn over the supply dashboard. Entering the tab closes it.
+* L1 <-> LIGHTNING still keeps the panel open: there it is the same read of
+  the same chain.
+* Installs over 1.2.0 in place (versionCode 17).
