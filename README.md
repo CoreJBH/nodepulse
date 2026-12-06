@@ -571,14 +571,14 @@ even when `build.py` has not been run in that checkout first.
 attached to the GitHub release for its version.
 
 * GitHub → **Releases** → [`v1.2.2`](https://github.com/CoreJBH/nodepulse/releases/tag/v1.2.2)
-  → `nodepulse-v1.2.2-vc18.apk` — `904,156 bytes`, SHA-256
-  `6f6fa37f679f888bbc7fc96855e81849a1a98c9a9a8885ccdd9efb3dd2904afc`, or
+  → `nodepulse-v1.2.2-vc18.apk` — `904,188 bytes`, SHA-256
+  `1bdc6f36ce60b9d5192eb468806e4b22bc6e236185f0b9dddc1deaab0adafd1a`, or
 * from a shell:
 
 ```bash
 gh release download v1.2.2 -R CoreJBH/nodepulse -p 'nodepulse-v1.2.2-vc18.apk'
 sha256sum nodepulse-v1.2.2-vc18.apk
-# 6f6fa37f679f888bbc7fc96855e81849a1a98c9a9a8885ccdd9efb3dd2904afc
+# 1bdc6f36ce60b9d5192eb468806e4b22bc6e236185f0b9dddc1deaab0adafd1a
 ```
 
 The release carries `SHA256SUMS.txt` beside the APK, holding the same digest. The page inside
