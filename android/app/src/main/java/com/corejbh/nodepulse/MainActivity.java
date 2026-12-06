@@ -17,6 +17,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
@@ -68,6 +69,7 @@ public class MainActivity extends ComponentActivity {
     /** 0 nothing open, 1 the panel, 2 a node card on top of it (the page's own count). */
     private static final int MAX_BACK_DEPTH = 2;
 
+    private FrameLayout root;
     private WebView web;
     private HttpBridge bridge;
     private OnBackPressedCallback backCallback;
@@ -85,8 +87,16 @@ public class MainActivity extends ComponentActivity {
             window.setNavigationBarContrastEnforced(false);
         }
 
+        /* The window is a FrameLayout from the first frame: the WebView is put in it
+           below, and the launch screen is laid over it. Nothing waits for the splash, so
+           the page starts loading exactly when it did before. */
+        root = new FrameLayout(this);
+        root.setBackgroundColor(BG);
+        setContentView(root);
+
         installWebView();
         installBackHandler();
+        SplashOverlay.show(this, root);
         if (!restoreWebViewState(state)) {
             web.loadUrl(APP_URL);
         }
@@ -172,7 +182,10 @@ public class MainActivity extends ComponentActivity {
         backDepth = 0;
         web.addJavascriptInterface(new BackSignal(), "NPBack");
 
-        setContentView(web);
+        /* Under everything else in the root: the launch screen, when it is still on
+           screen, stays above the WebView rather than being covered by the rebuild. */
+        root.addView(web, 0, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     /** The page's own layer count, written through NPBack.setDepth(). */
