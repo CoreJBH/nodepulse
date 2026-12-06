@@ -51,12 +51,18 @@ final class SplashOverlay {
         // is the same one the launcher shows.
         splash.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
 
-        splash.addView(new GlowView(activity, dp(activity, 40)), matchParent());
+        /* The field stays opaque for the whole second and only its content fades in: the
+           WebView may finish painting before the fade does, and a half-transparent overlay
+           would let the globe show through it. The field is the same #040914 the page and
+           the window use, so an opaque first frame is invisible. */
+        final FrameLayout content = new FrameLayout(activity);
+        splash.addView(content, matchParent());
+        content.addView(new GlowView(activity, dp(activity, 40)), matchParent());
 
         LinearLayout column = new LinearLayout(activity);
         column.setOrientation(LinearLayout.VERTICAL);
         column.setGravity(Gravity.CENTER_HORIZONTAL);
-        splash.addView(column, new FrameLayout.LayoutParams(
+        content.addView(column, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER));
 
@@ -98,10 +104,10 @@ final class SplashOverlay {
 
         parent.addView(splash, matchParent());
 
-        splash.setAlpha(0f);
+        content.setAlpha(0f);
         mark.setScaleX(0.92f);
         mark.setScaleY(0.92f);
-        splash.animate().alpha(1f).setDuration(FADE_IN_MS)
+        content.animate().alpha(1f).setDuration(FADE_IN_MS)
                 .setInterpolator(new DecelerateInterpolator()).start();
         mark.animate().scaleX(1f).scaleY(1f).setDuration(FADE_IN_MS)
                 .setInterpolator(new DecelerateInterpolator()).start();
