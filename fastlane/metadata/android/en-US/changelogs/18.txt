@@ -1,0 +1,8 @@
+The app opens on its own launch screen.
+
+* A second of the app mark on the deep blue field, with the wordmark and
+  "Global Bitcoin & Lightning Telemetry", fading in and out while the page
+  loads behind it.
+* Android 12's system splash window uses the same dark background and the
+  launcher icon, so there is no white frame before it.
+* Installs over 1.2.1 in place (versionCode 18).

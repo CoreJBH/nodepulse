@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same dark theme as values/themes.xml and values-v27/themes.xml, plus the Android 12
+     splash window's own three colours. The platform draws that window before the first
+     frame of this activity; left at its default it would be the system light background
+     with the app icon on it, which reads as a white flash between the launcher and the
+     launch screen below. Here it is the same #040914 field the launch screen and the
+     WebView use, with the app mark on the launcher's own icon background. -->
+<resources>
+
+    <style name="Theme.NodePulse" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/np_background</item>
+        <item name="android:statusBarColor">@color/np_background</item>
+        <item name="android:navigationBarColor">@color/np_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:colorAccent">#38bdf8</item>
+        <item name="android:windowSplashScreenBackground">@color/np_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+    </style>
+
+</resources>

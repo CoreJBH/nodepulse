@@ -513,8 +513,8 @@ check('inline script blocks', scripts.length === 7, scripts.length);
     /recoverFromRendererGone\(\)[\s\S]{0,600}?installWebView\(\)/.test(java));
   check('the release signature is v2 only',
     /enableV1Signing = false/.test(gradle) && !/enableV1Signing = true/.test(gradle));
-  check('the version bumped to 1.2.1 (versionCode 17)',
-    /versionCode = 17/.test(gradle) && /versionName = "1\.2\.1"/.test(gradle));
+  check('the version bumped to 1.2.2 (versionCode 18)',
+    /versionCode = 18/.test(gradle) && /versionName = "1\.2\.2"/.test(gradle));
   check('the unit test that walks the chunk boundaries is in the tree',
     fs.existsSync(path.join(ROOT, 'android', 'app', 'src', 'test', 'java', 'com', 'corejbh', 'nodepulse', 'HttpBridgeChunkTest.java')) &&
     /testImplementation\("junit:junit:4\.13\.2"\)/.test(gradle));
@@ -546,6 +546,36 @@ check('inline script blocks', scripts.length === 7, scripts.length);
   check('the Android shell uses androidx.activity, and the project says so',
     /implementation\("androidx\.activity:activity:1\.9\.3"\)/.test(gradle) &&
     /android\.useAndroidX=true/.test(fs.readFileSync(path.join(ROOT, 'android', 'gradle.properties'), 'utf8')));
+
+  /* ---- the launch screen, read from the shell and its resources ---- */
+  const splash = fs.readFileSync(path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'com', 'corejbh', 'nodepulse', 'SplashOverlay.java'), 'utf8');
+  const strings = fs.readFileSync(path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'values', 'strings.xml'), 'utf8');
+  const themeV31 = fs.readFileSync(path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'values-v31', 'themes.xml'), 'utf8');
+  const ms = {};
+  for (const m of splash.matchAll(/static final long ([A-Z_]+_MS) = (\d+)L;/g)) ms[m[1]] = Number(m[2]);
+  const splashTotal = ms.FADE_IN_MS + ms.HOLD_MS + ms.FADE_OUT_MS;
+  check('the launch screen shows for about a second, fades in and out',
+    splashTotal >= 900 && splashTotal <= 1100 &&
+    /\.alpha\(1f\)\.setDuration\(FADE_IN_MS\)/.test(splash) &&
+    /\.alpha\(0f\)\.setDuration\(FADE_OUT_MS\)/.test(splash) &&
+    /\.withEndAction/.test(splash), splashTotal + ' ms');
+  check('the launch screen is laid over the WebView, not in front of its load',
+    /SplashOverlay\.show\(this, root\);/.test(java) &&
+    /installWebView\(\);\s*\n\s*installBackHandler\(\);\s*\n\s*SplashOverlay\.show\(this, root\);/.test(java) &&
+    !/loadUrl[\s\S]{0,200}SplashOverlay/.test(java));
+  check('the launch screen sits on the app own dark field',
+    /setBackgroundColor\(activity\.getColor\(R\.color\.np_background\)\)/.test(splash));
+  check('the launch screen carries the mark, the name and the subtitle',
+    /setImageResource\(R\.mipmap\.ic_launcher\)/.test(splash) &&
+    /setText\(R\.string\.splash_title\)/.test(splash) && /setText\(R\.string\.splash_subtitle\)/.test(splash) &&
+    /setLetterSpacing\(0\.30f\)/.test(splash) &&
+    />NODEPULSE</.test(strings) && />Global Bitcoin &amp; Lightning Telemetry</.test(strings));
+  check('Android 12 draws its splash window on the same dark field',
+    /android:windowSplashScreenBackground">@color\/np_background</.test(themeV31) &&
+    /android:windowSplashScreenAnimatedIcon">@mipmap\/ic_launcher</.test(themeV31) &&
+    /android:windowSplashScreenIconBackgroundColor">@color\/ic_launcher_background</.test(themeV31));
+  check('the launch screen names no corejbh string',
+    !/corejbh/i.test(splash.replace(/^package .*$/m, '')) && !/corejbh/i.test(strings), 'corejbh outside the package line');
 }
 
 (async function main() {

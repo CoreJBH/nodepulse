@@ -266,7 +266,7 @@ byte-for-byte identical.
 
 ### 5. Zero-dependency build and an automated verification suite
 `build.py` inlines CSS, geometry, snapshots, application code, and the base64 app icon into
-one document — 1,183,376 bytes at `v1.2.0`, most of it the verified entity table — with
+one document — 1,183,869 bytes, most of it the verified entity table — with
 tokens that fail the build if any substitution is missed,
 and it refuses to emit a file that could break out of its own `<script>` block. The
 application code is split by responsibility into thirteen files under `src/js/` that share one
@@ -365,14 +365,18 @@ enabled, an edge-to-edge `#040914` dark system bar treatment, and the NodePulse 
 
 * **Package:** `com.corejbh.nodepulse`
 * **Min / target SDK:** 24 / 34
-* **Version:** 1.2.0 (`versionCode` 16)
+* **Version:** 1.2.2 (`versionCode` 18)
 
-`v1.2.0` installs **over** 1.1.13 — same package `com.corejbh.nodepulse`, `versionCode` 15 →
-16 — so the app updates in place and keeps what it saved. The package name moved off
-`com.jbitmstr.nodepulse` in 1.1.13: a build under that old id installs beside this one
-instead of over it, and uninstalling it removes the data it kept. Between 1.1.13 and 1.2.0
-the page grew the ENTITIES layer and its supply dashboard; the shell, the bridge and the
-policy are unchanged.
+**The launch screen.** `SplashOverlay` draws the app mark, `NODEPULSE` and
+`Global Bitcoin & Lightning Telemetry` on the `#040914` field for one second — 250 ms fade
+in, 460 ms hold, 290 ms fade out — as a view laid over the WebView, so the page loads behind
+it and nothing waits for it. On Android 12 the system's own splash window uses the same
+background and the launcher icon (`values-v31/themes.xml`), so nothing white shows before it.
+
+`v1.2.2` installs **over** 1.2.1 and every release back to 1.1.13 — same package
+`com.corejbh.nodepulse`, `versionCode` 18 — so the app updates in place and keeps what it
+saved. The package name moved off `com.jbitmstr.nodepulse` in 1.1.13: a build under that old
+id installs beside this one instead of over it, and uninstalling it removes the data it kept.
 
 Release APKs are signed with the project's long-lived key (`CN=NodePulse, O=CoreJBH, C=KR`,
 RSA 4096, valid to 2054). The key and its passwords live outside the repository
@@ -544,9 +548,8 @@ and on demand:
    `apksigner verify --print-certs` prints what signed it, and the file is uploaded as the
    workflow artifact **`nodepulse-apk`** (`nodepulse.apk`).
 7. A `v*` tag attaches that same file to the GitHub release, and the run fails if the release
-   ends up carrying anything but `nodepulse.apk` — the workflow's own name for it. The
-   releases published from the owner's key so far (`1.1.13`, `1.2.0`) carry
-   `nodepulse-<version>-release.apk` and its `.sha256` instead.
+   ends up carrying anything but `nodepulse.apk` — the workflow's own name for it. Earlier
+   manual releases carry `nodepulse-<version>-release.apk` and its `.sha256` instead.
 
 Every third-party action in the workflow is pinned to the commit its release tag pointed at —
 `actions/checkout@11d5960a326750d5838078e36cf38b85af677262` (v4.3.1),
@@ -567,26 +570,26 @@ even when `build.py` has not been run in that checkout first.
 **Get the APK.** There is exactly one kind of published APK: the signed release one,
 attached to the GitHub release for its version.
 
-* GitHub → **Releases** → [`v1.2.0`](https://github.com/CoreJBH/nodepulse/releases/tag/v1.2.0)
-  → `nodepulse-v1.2.0-release.apk` — `901,092 bytes`, SHA-256
-  `31c6480e6ec82d6312eb6cd02e1f0e1c52ced75644b3e979e404fd85676ae797`, or
+* GitHub → **Releases** → [`v1.2.2`](https://github.com/CoreJBH/nodepulse/releases/tag/v1.2.2)
+  → `nodepulse-v1.2.2-vc18.apk` — `904,156 bytes`, SHA-256
+  `6f6fa37f679f888bbc7fc96855e81849a1a98c9a9a8885ccdd9efb3dd2904afc`, or
 * from a shell:
 
 ```bash
-gh release download v1.2.0 -R CoreJBH/nodepulse -p 'nodepulse-v1.2.0-release.apk'
-sha256sum nodepulse-v1.2.0-release.apk
-# 31c6480e6ec82d6312eb6cd02e1f0e1c52ced75644b3e979e404fd85676ae797
+gh release download v1.2.2 -R CoreJBH/nodepulse -p 'nodepulse-v1.2.2-vc18.apk'
+sha256sum nodepulse-v1.2.2-vc18.apk
+# 6f6fa37f679f888bbc7fc96855e81849a1a98c9a9a8885ccdd9efb3dd2904afc
 ```
 
-The release carries `nodepulse-v1.2.0-release.apk.sha256` beside the APK, holding the same
-digest. The page inside that APK is `dist/nodepulse.html` rebuilt from `src/` and compared
-byte for byte with the asset it ships — 1,183,376 bytes, SHA-256
-`630edf279a4aeaf779bc4e592eebac5289b3dc3393368e7e4107477ce5f554de`.
+The release carries `SHA256SUMS.txt` beside the APK, holding the same digest. The page inside
+that APK is `dist/nodepulse.html` rebuilt from `src/` and compared byte for byte with the asset
+it ships — 1,183,869 bytes, SHA-256
+`4f50fe5288990bf4dc08854ee13d30d90f589a7ec8f843b6e2ad1318cae8b5db`.
 
 Install it on the phone (allow "install unknown apps" for the app or file manager you open it
-with). It updates 1.1.13 in place. Only an APK signed with the project's own key can do
-that, which is why a `v*` tag without the four signing secrets fails the workflow instead of
-publishing one.
+with). It updates 1.2.1 and every earlier release in place. Only an APK signed with the
+project's own key can do that, which is why a `v*` tag without the four signing secrets fails
+the workflow instead of publishing one.
 
 **Release signing fails closed.** A release APK is signed with the owner's long-lived key,
 read from `NODEPULSE_KEYSTORE_BASE64` / `NODEPULSE_KEYSTORE_PASSWORD` / `NODEPULSE_KEY_ALIAS`

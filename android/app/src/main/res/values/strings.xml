@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NodePulse</string>
+    <!-- The launch screen. The title is one word here and the wide tracking is the
+         TextView's letterSpacing, so it stays readable to a screen reader. -->
+    <string name="splash_title">NODEPULSE</string>
+    <string name="splash_subtitle">Global Bitcoin &amp; Lightning Telemetry</string>
 </resources>
